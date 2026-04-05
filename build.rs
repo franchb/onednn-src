@@ -50,7 +50,14 @@ fn main() {
             },
         )
         .build();
-    println!("cargo::rustc-link-search={}/lib", cmake.display());
+    // GNUInstallDirs may install to lib64/ on some distros (Fedora, RHEL, SUSE).
+    // Check both lib/ and lib64/ and use whichever contains the built library.
+    let lib_dir = if cmake.join("lib64").join("libdnnl.a").exists() {
+        "lib64"
+    } else {
+        "lib"
+    };
+    println!("cargo::rustc-link-search={}/{}", cmake.display(), lib_dir);
     println!("cargo::rustc-link-lib=static=dnnl");
     println!("cargo::metadata=ROOT={}", cmake.display());
     println!(
@@ -59,6 +66,6 @@ fn main() {
     );
     println!(
         "cargo::metadata=LIBRARY_PATH={}",
-        cmake.join("lib").display()
+        cmake.join(lib_dir).display()
     );
 }
